@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"log"
 	"time"
@@ -8,12 +9,14 @@ import (
 	_ "github.com/Sh-Annn/basicService/docs"
 	"github.com/gin-gonic/gin"
 	"github.com/lib/pq"
-	_ "github.com/lib/pq"
+
 	swaggerFiles "github.com/swaggo/files"     // swagger embed files
 	ginSwagger "github.com/swaggo/gin-swagger" // gin-swagger middleware
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+
+	"github.com/redis/go-redis/v9"
 )
 
 // @title			Swagger Example API
@@ -22,6 +25,25 @@ import (
 // @host			localhost:8080
 // @BasePath		/api/v1
 func main() {
+	ctx := context.Background()
+
+	rdb := redis.NewClient(&redis.Options{
+		Addr:     "redis:6379",
+		Password: "", // no password set
+		DB:       0,  // use default DB
+	})
+	defer rdb.Close()
+	err := rdb.Set(ctx, "key", "1", 0).Err()
+	if err != nil {
+		panic(err)
+	}
+
+	val, err := rdb.Get(ctx, "key").Result()
+	if err != nil {
+		panic(err)
+	}
+	log.Println("key", val)
+
 	// 创建数据库并新增 User 表
 	gormDB := NewDB()
 	if err := gormDB.AutoMigrate(&User{}); err != nil {
@@ -35,6 +57,8 @@ func main() {
 	{
 		v1.GET("/ping", ping)
 		v1.GET("/user/:id", getUser(gormDB))
+		v1.POST("/user/:id", updateUser(gormDB))
+		v1.DELETE("/user/:id", deleteUser(gormDB))
 	}
 
 	log.Println("Server Run at 0.0.0.0:8080")
@@ -44,10 +68,10 @@ func main() {
 
 func NewDB() *gorm.DB {
 	cfg := pq.Config{
-		Host:           "localhost",
+		Host:           "postgres",
 		Port:           5432,
 		User:           "root",
-		Password:       "secret",
+		Password:       "yourpassword",
 		Database:       "basicservice",
 		SSLMode:        "disable",
 		ConnectTimeout: 5 * time.Second,
