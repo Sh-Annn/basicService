@@ -121,8 +121,8 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "type": "integer",
-                        "description": "用户Age",
+                        "type": "string",
+                        "description": "用户密码",
                         "name": "age",
                         "in": "query",
                         "required": true
@@ -201,15 +201,15 @@ const docTemplate = `{
                     "description": "唯一ID",
                     "type": "integer"
                 },
-                "name": {
-                    "description": "姓名",
-                    "type": "string"
-                },
                 "password": {
                     "type": "string"
                 },
                 "updateAt": {
                     "description": "最后更新时间",
+                    "type": "string"
+                },
+                "username": {
+                    "description": "姓名",
                     "type": "string"
                 }
             }

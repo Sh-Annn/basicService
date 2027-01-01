@@ -20,13 +20,13 @@ definitions:
       id:
         description: 唯一ID
         type: integer
-      name:
-        description: 姓名
-        type: string
       password:
         type: string
       updateAt:
         description: 最后更新时间
+        type: string
+      username:
+        description: 姓名
         type: string
     type: object
 host: localhost:8080
@@ -100,11 +100,11 @@ paths:
         name: id
         required: true
         type: integer
-      - description: 用户Age
+      - description: 用户密码
         in: query
         name: age
         required: true
-        type: integer
+        type: string
       produces:
       - application/json
       responses:

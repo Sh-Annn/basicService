@@ -5,11 +5,20 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
+
+type User struct {
+	ID       uint64    `gorm:"primaryKey"` // 唯一ID
+	Username string    `gorm:"not null"`   // 姓名
+	Password string    `gorm:"not null"`
+	CreateAt time.Time // 创建时间
+	UpdateAt time.Time // 最后更新时间
+}
 
 // Ping godoc
 //
@@ -65,18 +74,6 @@ func CreateUser(db *gorm.DB) func(*gin.Context) {
 	}
 }
 
-// 增
-// users := []*User{
-// 	{Name: "dante", Age: 20},
-// 	{Name: "vergil", Age: 20},
-// }
-
-// result := gormDB.Create(users)
-// if result.Error != nil {
-// 	log.Fatal(result.Error)
-// }
-// log.Println(result.RowsAffected)
-
 // User godoc
 //
 //	@Summary		getUser
@@ -106,20 +103,20 @@ func GetUser(db *gorm.DB) func(*gin.Context) {
 //	@Description	返回用户ID
 //	@Tags			system
 //	@Param			id	path	int	true	"用户ID"
-//	@Param			age	query	int	true	"用户Age"
+//	@Param			age	query	string	true	"用户密码"
 //	@Produce		json
 //	@Success		200	{object}	map[string]User
 //	@Router			/user/{id} [post]
-func updateUser(db *gorm.DB) func(*gin.Context) {
+func UpdateUser(db *gorm.DB) func(*gin.Context) {
 	return func(c *gin.Context) {
 		id := c.Param("id")
-		age := c.Query("age")
+		passwd := c.Query("password")
 
 		var user User
 		err := db.Model(&user).
 			Clauses(clause.Returning{}).
 			Where("id = ?", id).
-			Update("age", age).Error
+			Update("password", passwd).Error
 
 		if err != nil {
 			log.Println("更新发生错误 err:", err)
@@ -139,7 +136,7 @@ func updateUser(db *gorm.DB) func(*gin.Context) {
 //	@Produce		json
 //	@Success		200	{object}	map[string]User
 //	@Router			/user/{id} [delete]
-func deleteUser(db *gorm.DB) func(*gin.Context) {
+func DeleteUser(db *gorm.DB) func(*gin.Context) {
 	return func(c *gin.Context) {
 		id := c.Param("id")
 

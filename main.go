@@ -1,7 +1,7 @@
 package main
 
 import (
-	"context"
+	//"context"
 	"database/sql"
 	"log"
 	"time"
@@ -25,24 +25,8 @@ import (
 // @host			localhost:8080
 // @BasePath		/api/v1
 func main() {
-	ctx := context.Background()
-
-	rdb := redis.NewClient(&redis.Options{
-		Addr:     "localhost:6379",
-		Password: "", // no password set
-		DB:       0,  // use default DB
-	})
-	defer rdb.Close()
-	err := rdb.Set(ctx, "key", "1", 0).Err()
-	if err != nil {
-		panic(err)
-	}
-
-	val, err := rdb.Get(ctx, "key").Result()
-	if err != nil {
-		panic(err)
-	}
-	log.Println("key", val)
+	//ctx := context.Background()
+	//redisDB := NewRedis()
 
 	// 创建数据库并新增 User 表
 	gormDB := NewDB()
@@ -60,8 +44,8 @@ func main() {
 		v1.GET("/user/:id", GetUser(gormDB))
 		v1.POST("/user/register", CreateUser(gormDB))
 
-		v1.POST("/user/:id", updateUser(gormDB))
-		v1.DELETE("/user/:id", deleteUser(gormDB))
+		v1.POST("/user/:id", UpdateUser(gormDB))
+		v1.DELETE("/user/:id", DeleteUser(gormDB))
 	}
 
 	log.Println("Server Run at 0.0.0.0:8080")
@@ -101,10 +85,22 @@ func NewDB() *gorm.DB {
 	return gormDB
 }
 
-type User struct {
-	ID       uint64    `gorm:"primaryKey"` // 唯一ID
-	Username string    `gorm:"not null"`   // 姓名
-	Password string    `gorm:"not null"`
-	CreateAt time.Time // 创建时间
-	UpdateAt time.Time // 最后更新时间
+func NewRedis() *redis.Client {
+	rdb := redis.NewClient(&redis.Options{
+		Addr:     "localhost:6379",
+		Password: "", // no password set
+		DB:       0,  // use default DB
+	})
+	return rdb
+	// defer rdb.Close()
+	// err := rdb.Set(ctx, "key", "1", 0).Err()
+	// if err != nil {
+	// 	panic(err)
+	// }
+
+	// val, err := rdb.Get(ctx, "key").Result()
+	// if err != nil {
+	// 	panic(err)
+	// }
+	// log.Println("key", val)
 }
