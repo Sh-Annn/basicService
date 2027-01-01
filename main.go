@@ -28,7 +28,7 @@ func main() {
 	ctx := context.Background()
 
 	rdb := redis.NewClient(&redis.Options{
-		Addr:     "redis:6379",
+		Addr:     "localhost:6379",
 		Password: "", // no password set
 		DB:       0,  // use default DB
 	})
@@ -56,7 +56,10 @@ func main() {
 	v1 := router.Group("/api/v1")
 	{
 		v1.GET("/ping", ping)
-		v1.GET("/user/:id", getUser(gormDB))
+
+		v1.GET("/user/:id", GetUser(gormDB))
+		v1.POST("/user/register", CreateUser(gormDB))
+
 		v1.POST("/user/:id", updateUser(gormDB))
 		v1.DELETE("/user/:id", deleteUser(gormDB))
 	}
@@ -68,10 +71,10 @@ func main() {
 
 func NewDB() *gorm.DB {
 	cfg := pq.Config{
-		Host:           "postgres",
+		Host:           "localhost",
 		Port:           5432,
 		User:           "root",
-		Password:       "yourpassword",
+		Password:       "secret",
 		Database:       "basicservice",
 		SSLMode:        "disable",
 		ConnectTimeout: 5 * time.Second,
@@ -98,24 +101,10 @@ func NewDB() *gorm.DB {
 	return gormDB
 }
 
-func AddUser(gormDB *gorm.DB) {
-	// 增删改查
-	users := []*User{
-		{Name: "dante", Age: 20},
-		{Name: "vergil", Age: 20},
-	}
-
-	result := gormDB.Create(users)
-	if result.Error != nil {
-		log.Fatal(result.Error)
-	}
-	log.Println(result.RowsAffected)
-}
-
 type User struct {
 	ID       uint64    `gorm:"primaryKey"` // 唯一ID
-	Name     string    `gorm:"not null"`   // 姓名
-	Age      int       // 年龄
+	Username string    `gorm:"not null"`   // 姓名
+	Password string    `gorm:"not null"`
 	CreateAt time.Time // 创建时间
 	UpdateAt time.Time // 最后更新时间
 }

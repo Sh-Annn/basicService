@@ -1,10 +1,19 @@
 basePath: /api/v1
 definitions:
+  main.CreateUserRequest:
+    properties:
+      password:
+        example: password
+        type: string
+      username:
+        example: user
+        type: string
+    required:
+    - password
+    - username
+    type: object
   main.User:
     properties:
-      age:
-        description: 年龄
-        type: integer
       createAt:
         description: 创建时间
         type: string
@@ -13,6 +22,8 @@ definitions:
         type: integer
       name:
         description: 姓名
+        type: string
+      password:
         type: string
       updateAt:
         description: 最后更新时间
@@ -104,6 +115,28 @@ paths:
               $ref: '#/definitions/main.User'
             type: object
       summary: updateUser
+      tags:
+      - system
+  /user/register:
+    post:
+      description: 返回用户信息
+      parameters:
+      - description: 创建用户
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/main.CreateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              $ref: '#/definitions/main.CreateUserRequest'
+            type: object
+      summary: CreateUser
       tags:
       - system
 swagger: "2.0"

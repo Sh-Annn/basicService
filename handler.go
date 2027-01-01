@@ -2,7 +2,9 @@ package main
 
 import (
 	"context"
+	"errors"
 	"log"
+	"net/http"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -21,16 +23,70 @@ func ping(c *gin.Context) {
 	c.JSON(200, gin.H{"message": "pong"})
 }
 
+type CreateUserRequest struct {
+	Username string `form:"username" binding:"required" example:"user"`
+	Password string `form:"password" binding:"required" example:"password"`
+}
+
+// User godoc
+//
+//	@Summary		CreateUser
+//	@Description	返回用户信息
+//	@Tags			system
+//	@Param			request	body	CreateUserRequest	true	"创建用户"
+//	@Produce		json
+//	@Success		200	{object}	map[string]CreateUserRequest
+//	@Router			/user/register [post]
+func CreateUser(db *gorm.DB) func(*gin.Context) {
+	return func(c *gin.Context) {
+		var req CreateUserRequest
+		if err := c.ShouldBind(&req); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+
+		// 查询数据库，确保不重复
+		ctx := context.Background()
+		_, err := gorm.G[User](db).Where("username = ?", req.Username).First(ctx)
+		if err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				user := User{
+					Username: req.Username,
+					Password: req.Password,
+				}
+				result := db.Create(&user)
+				if result.Error != nil {
+					c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+				}
+			}
+		}
+
+		c.JSON(http.StatusOK, gin.H{"data": req})
+	}
+}
+
+// 增
+// users := []*User{
+// 	{Name: "dante", Age: 20},
+// 	{Name: "vergil", Age: 20},
+// }
+
+// result := gormDB.Create(users)
+// if result.Error != nil {
+// 	log.Fatal(result.Error)
+// }
+// log.Println(result.RowsAffected)
+
 // User godoc
 //
 //	@Summary		getUser
 //	@Description	返回用户ID
 //	@Tags			system
-//	@Param			id	path	 int	true	"用户ID"
+//	@Param			id	path	int	true	"用户ID"
 //	@Produce		json
 //	@Success		200	{object}	map[string]User
 //	@Router			/user/{id} [get]
-func getUser(db *gorm.DB) func(*gin.Context) {
+func GetUser(db *gorm.DB) func(*gin.Context) {
 	return func(c *gin.Context) {
 		id := c.Param("id")
 
@@ -49,8 +105,8 @@ func getUser(db *gorm.DB) func(*gin.Context) {
 //	@Summary		updateUser
 //	@Description	返回用户ID
 //	@Tags			system
-//	@Param			id	path	 int	true	"用户ID"
-//	@Param			age	query	 int	true	"用户Age"
+//	@Param			id	path	int	true	"用户ID"
+//	@Param			age	query	int	true	"用户Age"
 //	@Produce		json
 //	@Success		200	{object}	map[string]User
 //	@Router			/user/{id} [post]
@@ -79,7 +135,7 @@ func updateUser(db *gorm.DB) func(*gin.Context) {
 //	@Summary		deleteUser
 //	@Description	返回用户ID
 //	@Tags			system
-//	@Param			id	path	 int	true	"用户ID"
+//	@Param			id	path	int	true	"用户ID"
 //	@Produce		json
 //	@Success		200	{object}	map[string]User
 //	@Router			/user/{id} [delete]

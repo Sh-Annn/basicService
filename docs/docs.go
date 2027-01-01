@@ -38,6 +38,40 @@ const docTemplate = `{
                 }
             }
         },
+        "/user/register": {
+            "post": {
+                "description": "返回用户信息",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "system"
+                ],
+                "summary": "CreateUser",
+                "parameters": [
+                    {
+                        "description": "创建用户",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/main.CreateUserRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "$ref": "#/definitions/main.CreateUserRequest"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/user/{id}": {
             "get": {
                 "description": "返回用户ID",
@@ -139,13 +173,26 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "main.CreateUserRequest": {
+            "type": "object",
+            "required": [
+                "password",
+                "username"
+            ],
+            "properties": {
+                "password": {
+                    "type": "string",
+                    "example": "password"
+                },
+                "username": {
+                    "type": "string",
+                    "example": "user"
+                }
+            }
+        },
         "main.User": {
             "type": "object",
             "properties": {
-                "age": {
-                    "description": "年龄",
-                    "type": "integer"
-                },
                 "createAt": {
                     "description": "创建时间",
                     "type": "string"
@@ -156,6 +203,9 @@ const docTemplate = `{
                 },
                 "name": {
                     "description": "姓名",
+                    "type": "string"
+                },
+                "password": {
                     "type": "string"
                 },
                 "updateAt": {
