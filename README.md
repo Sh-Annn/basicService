@@ -13,7 +13,7 @@
 cd docker && docker compose up
 ```
 
-文档路径: http://localhost:8080/swagger/index.html
+运行后的swagger文档路径: http://localhost:8080/swagger/index.html
 
 HTTP API(http://localhost:8080):
 - /api/v1/ping 返回pong
