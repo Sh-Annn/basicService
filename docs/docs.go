@@ -123,7 +123,7 @@ const docTemplate = `{
                     {
                         "type": "string",
                         "description": "用户密码",
-                        "name": "age",
+                        "name": "password",
                         "in": "query",
                         "required": true
                     }

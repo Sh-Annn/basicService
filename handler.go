@@ -103,7 +103,7 @@ func GetUser(db *gorm.DB) func(*gin.Context) {
 //	@Description	返回用户ID
 //	@Tags			system
 //	@Param			id	path	int	true	"用户ID"
-//	@Param			age	query	string	true	"用户密码"
+//	@Param			password	query	string	true	"用户密码"
 //	@Produce		json
 //	@Success		200	{object}	map[string]User
 //	@Router			/user/{id} [post]

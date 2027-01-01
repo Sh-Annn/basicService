@@ -102,7 +102,7 @@ paths:
         type: integer
       - description: 用户密码
         in: query
-        name: age
+        name: password
         required: true
         type: string
       produces:
